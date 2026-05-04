@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A Study of Flowers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #f9f4ec;
+      --petal: #e8c9b0;
+      --bark: #5c3d2e;
+      --moss: #4a6741;
+      --blush: #d4856a;
+      --ink: #1e1710;
+      --soft: #9c8272;
+    }
+ 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      padding: 3rem 1.5rem 5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+ 
+    /* Decorative background grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+ 
+    .page-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+ 
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+ 
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-bottom: 0.75rem;
+    }
+ 
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--bark);
+    }
+ 
+    h1 em {
+      font-style: italic;
+      color: var(--moss);
+    }
+ 
+    .header-rule {
+      width: 60px;
+      height: 2px;
+      background: var(--blush);
+      margin: 1.25rem auto 0;
+    }
+ 
+    /* ── Two-column image + text layout ── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 3.5rem;
+      align-items: start;
+    }
+ 
+    .flower-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 3px;
+      box-shadow: 6px 10px 30px rgba(92,61,46,0.18);
+      display: block;
+      transition: transform 0.45s ease, box-shadow 0.45s ease;
+    }
+ 
+    .flower-img:hover {
+      transform: scale(1.025) rotate(-0.5deg);
+      box-shadow: 10px 16px 40px rgba(92,61,46,0.25);
+    }
+ 
+    .img-caption {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-top: 0.5rem;
+    }
+ 
+    .intro-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--bark);
+      margin-bottom: 0.85rem;
+    }
+ 
+    .intro-text p {
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: #3d2b1f;
+      margin-bottom: 0.9rem;
+    }
+ 
+    .intro-text p:last-child { margin-bottom: 0; }
+ 
+    /* ── Table Section ── */
+    .table-section {
+      animation: none;
+    }
+ 
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-bottom: 1rem;
+    }
+ 
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+ 
+    thead tr {
+      background: var(--bark);
+      color: var(--cream);
+    }
+ 
+    thead th {
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.9rem 1.1rem;
+      text-align: left;
+    }
+ 
+    tbody tr {
+      border-bottom: 1px solid #e0d4c4;
+      transition: background 0.2s;
+    }
+ 
+    tbody tr:nth-child(even) { background: rgba(232, 201, 176, 0.18); }
+    tbody tr:hover { background: rgba(212, 133, 106, 0.1); }
+ 
+    tbody td {
+      padding: 0.85rem 1.1rem;
+      vertical-align: middle;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+ 
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 0.45rem;
+      vertical-align: middle;
+    }
+ 
+    .tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--petal);
+      color: var(--bark);
+      border-radius: 2px;
+      padding: 0.15rem 0.55rem;
+    }
+ 
+    /* ── Footer ── */
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+ 
+    @media (max-width: 620px) {
+      .intro-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+ 
+  <!-- Header -->
+  <header>
+    <p class="eyebrow">Botanical Reference</p>
+    <h1>A Study of <em>Garden Flowers</em></h1>
+    <div class="header-rule"></div>
+  </header>
+ 
+  <!-- Image + Description Grid -->
+  <section class="intro-grid">
+    <div>
+      <img
+        class="flower-img"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Sunflower_from_Silesia2.jpg/1280px-Sunflower_from_Silesia2.jpg"
+        alt="A bright sunflower in full bloom"
+      />
+      <p class="img-caption">Helianthus annuus — Common Sunflower</p>
+    </div>
+    <div>
+      <img
+        class="flower-img"
+        src="https://www.gardenia.net/storage/app/public/uploads/images/Rose%20Flower%20Carpet%20AmberOptimized.webp"
+        alt="An amber rose in bloom"
+      />
+      <p class="img-caption">Rosa — Amber Queen cultivar</p>
+    </div>
+  </section>
+ 
+  <!-- Descriptive Text (placed below images for flow) -->
+  <section class="intro-grid" style="margin-top: -1rem;">
+    <div class="intro-text">
+      <h2>The Sunflower</h2>
+      <p>Native to the Americas, the sunflower (<em>Helianthus annuus</em>) is one of nature's most recognizable blooms. Its towering stalk and radiant yellow petals track the sun during early growth — a behaviour called <em>heliotropism</em>.</p>
+      <p>Beyond ornament, sunflowers are a valuable crop: their seeds yield oil rich in linoleic acid, and the entire plant is used in agriculture as feed, bio-fuel feedstock, and even phytoremediation of contaminated soils.</p>
+    </div>
+    <div class="intro-text">
+      <h2>The Rose</h2>
+      <p>Cultivated for over 5,000 years, roses belong to the genus <em>Rosa</em> — a family of more than 300 wild species and tens of thousands of cultivars. The Amber Queen variety, introduced in 1984, is celebrated for its warm apricot hue and exceptional disease resistance.</p>
+      <p>Roses thrive in well-drained, slightly acidic soil with at least six hours of direct sunlight. Their fragrance, produced by volatile terpenes in the petals, has driven an entire industry of perfumery and essential oils.</p>
+    </div>
+  </section>
+ 
+  <!-- Data Table -->
+  <section class="table-section">
+    <p class="section-label">Comparative Data</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Common Name</th>
+          <th>Species</th>
+          <th>Colour</th>
+          <th>Bloom Season</th>
+          <th>Height</th>
+          <th>Origin</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sunflower</td>
+          <td><em>Helianthus annuus</em></td>
+          <td><span class="dot" style="background:#f5c518;"></span>Golden Yellow</td>
+          <td>Summer – Autumn</td>
+          <td>100–300 cm</td>
+          <td>North America</td>
+          <td><span class="tag">Annual</span></td>
+        </tr>
+        <tr>
+          <td>Rose</td>
+          <td><em>Rosa</em> spp.</td>
+          <td><span class="dot" style="background:#d4856a;"></span>Varied</td>
+          <td>Spring – Autumn</td>
+          <td>30–300 cm</td>
+          <td>Asia / Europe</td>
+          <td><span class="tag">Perennial</span></td>
+        </tr>
+        <tr>
+          <td>Lavender</td>
+          <td><em>Lavandula angustifolia</em></td>
+          <td><span class="dot" style="background:#967bb6;"></span>Violet</td>
+          <td>Early Summer</td>
+          <td>30–60 cm</td>
+          <td>Mediterranean</td>
+          <td><span class="tag">Perennial</span></td>
+        </tr>
+        <tr>
+          <td>Tulip</td>
+          <td><em>Tulipa gesneriana</em></td>
+          <td><span class="dot" style="background:#e05c5c;"></span>Red / Multi</td>
+          <td>Spring</td>
+          <td>20–70 cm</td>
+          <td>Central Asia</td>
+          <td><span class="tag">Bulb</span></td>
+        </tr>
+        <tr>
+          <td>Daisy</td>
+          <td><em>Bellis perennis</em></td>
+          <td><span class="dot" style="background:#f0f0e8; border:1px solid #ccc;"></span>White / Yellow</td>
+          <td>Spring – Autumn</td>
+          <td>5–20 cm</td>
+          <td>Europe</td>
+          <td><span class="tag">Perennial</span></td>
+        </tr>
+        <tr>
+          <td>Peony</td>
+          <td><em>Paeonia lactiflora</em></td>
+          <td><span class="dot" style="background:#e8a0b0;"></span>Pink / White</td>
+          <td>Late Spring</td>
+          <td>60–100 cm</td>
+          <td>China</td>
+          <td><span class="tag">Perennial</span></td>
+        </tr>
+        <tr>
+          <td>Marigold</td>
+          <td><em>Tagetes erecta</em></td>
+          <td><span class="dot" style="background:#f4a020;"></span>Orange / Gold</td>
+          <td>Summer – Frost</td>
+          <td>30–90 cm</td>
+          <td>Mexico</td>
+          <td><span class="tag">Annual</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+ 
+  <footer>
+    <p>Botanical Reference &mdash; Garden Flowers &mdash; 2026</p>
+  </footer>
+ 
+</div>
+</body>
+</html>
